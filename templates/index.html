@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPL Match Win Predictor — AI Research Dashboard</title>
+    <meta name="description"
+        content="AI-powered IPL Cricket Match Win Prediction using 20+ ML/DL Models with LSTM, Ensembles, and SHAP Explainability — IEEE Conference Research">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="bg-animation">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+                <svg class="icon icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5" />
+                    <path
+                        d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                </svg>
+                <svg class="icon icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <span id="theme-label">Light</span>
+            </button>
+        </div>
+
+        <!-- Hero Header -->
+        <header class="hero">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                    <line x1="4" y1="22" x2="4" y2="15" />
+                </svg>
+            </div>
+            <h1>IPL Match <span class="gradient-text">Win Predictor</span></h1>
+            <p class="subtitle">AI Research Dashboard &bull; {{ total_models }} ML/DL Models &bull; LSTM + FFN +
+                Ensembles + SHAP Explainability</p>
+            <div class="stats-bar">
+                <div class="stat-chip"><span class="stat-num">{{ total_models }}</span> Models Trained</div>
+                <div class="stat-chip"><span class="stat-num">24+</span> Engineered Features</div>
+                <div class="stat-chip"><span class="stat-num">633</span> Match Records</div>
+                <div class="stat-chip"><span class="stat-num">10</span>-Fold Cross Validation</div>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('predict', this)">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4M12 8h.01" />
+                </svg>
+                Predict
+            </button>
+            <button class="tab-btn" onclick="switchTab('dashboard', this)">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 20V10M12 20V4M6 20v-6" />
+                </svg>
+                Dashboard
+            </button>
+            <button class="tab-btn" onclick="switchTab('eda', this)">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                </svg>
+                EDA
+            </button>
+            <button class="tab-btn" onclick="switchTab('models', this)">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93L12 10v3m0 0-4 4m4-4 4 4" />
+                    <circle cx="12" cy="18" r="3" />
+                </svg>
+                ML / DL
+            </button>
+            <button class="tab-btn" onclick="switchTab('explain', this)">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M9.663 17h4.673M12 3v1m6.364 1.636-.707.707M21 12h-1M4 12H3m3.343-5.657-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+                Explainability
+            </button>
+            <button class="tab-btn" onclick="switchTab('methodology', this)">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+                Methodology
+            </button>
+        </nav>
+
+        <!-- TAB: Prediction -->
+        <div class="tab-content active" id="tab-predict">
+            <section class="prediction-card glass-card">
+                <h2 class="section-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                    Predict Match Outcome
+                </h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="team1">
+                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                                <path d="M3 9h18M9 21V9" />
+                            </svg>
+                            Team 1 (Home)
+                        </label>
+                        <select id="team1" class="select-input">
+                            {% for team in teams %}
+                            <option value="{{ team }}">{{ team }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="vs-badge">VS</div>
+                    <div class="form-group">
+                        <label for="team2">
+                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                                <path d="M3 9h18M9 21V9" />
+                            </svg>
+                            Team 2 (Away)
+                        </label>
+                        <select id="team2" class="select-input">
+                            {% for team in teams %}
+                            <option value="{{ team }}" {% if loop.index==2 %}selected{% endif %}>{{ team }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="venue">
+                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                <circle cx="12" cy="10" r="3" />
+                            </svg>
+                            Venue
+                        </label>
+                        <select id="venue" class="select-input">
+                            {% for venue in venues %}
+                            <option value="{{ venue }}">{{ venue }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="toss_winner">
+                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 6v6l4 2" />
+                            </svg>
+                            Toss Winner
+                        </label>
+                        <select id="toss_winner" class="select-input"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="toss_decision">
+                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 8 12 12 14 14" />
+                            </svg>
+                            Toss Decision
+                        </label>
+                        <select id="toss_decision" class="select-input">
+                            <option value="bat">Bat First</option>
+                            <option value="field">Field First</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="predict-btn" id="predict-btn" onclick="predictMatch()">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                    <span class="btn-text">Predict Winner</span>
+                    <span class="btn-loader" id="btn-loader" style="display:none;">Analyzing...</span>
+                </button>
+            </section>
+
+            <!-- Results -->
+            <section class="result-card glass-card" id="result-section" style="display:none;">
+                <h2 class="section-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7.5 4 9 6 9 6M18 9h1.5a2.5 2.5 0 0 0 0-5C16.5 4 15 6 15 6" />
+                        <path d="M4 22h16" />
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22" />
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22" />
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                    </svg>
+                    Prediction Result
+                </h2>
+                <div class="result-content">
+                    <div class="team-result">
+                        <div class="team-name" id="result-team1"></div>
+                        <div class="probability-bar">
+                            <div class="prob-fill team1-fill" id="team1-bar"></div>
+                        </div>
+                        <div class="probability-text" id="team1-prob"></div>
+                    </div>
+                    <div class="winner-badge" id="winner-badge">
+                        <div class="winner-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7.5 4 9 6 9 6M18 9h1.5a2.5 2.5 0 0 0 0-5C16.5 4 15 6 15 6" />
+                                <path d="M4 22h16" />
+                                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22" />
+                                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22" />
+                                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                            </svg>
+                        </div>
+                        <div class="winner-name" id="winner-name"></div>
+                        <div class="winner-label">Predicted Winner</div>
+                    </div>
+                    <div class="team-result">
+                        <div class="team-name" id="result-team2"></div>
+                        <div class="probability-bar">
+                            <div class="prob-fill team2-fill" id="team2-bar"></div>
+                        </div>
+                        <div class="probability-text" id="team2-prob"></div>
+                    </div>
+                </div>
+                <div class="model-info" id="model-info">
+                    <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4M12 8h.01" />
+                    </svg>
+                    <span id="model-info-text"></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB: Dashboard -->
+        <div class="tab-content" id="tab-dashboard">
+            <section class="glass-card">
+                <h2 class="section-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 20V10M12 20V4M6 20v-6" />
+                    </svg>
+                    Model Performance Dashboard
+                </h2>
+                {% if results %}
+                <div class="action-bar">
+                    <button class="action-btn" onclick="exportCSV()">
+                        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Export Results (CSV)
+                    </button>
+                    <a class="action-btn" href="/api/export-results" download="model_results.csv">
+                        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                            <polyline points="10 9 9 9 8 9" />
+                        </svg>
+                        Download Full Report
+                    </a>
+                </div>
+                <div class="table-wrapper">
+                    <table class="results-table" id="results-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Model</th>
+                                <th>Accuracy</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                                <th>ROC-AUC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in results %}
+                            <tr class="{% if loop.index <= 3 %}top-model{% endif %}">
+                                <td>{% if loop.index == 1 %}<span class="rank-badge rank-1">1</span>{% elif loop.index
+                                    == 2 %}<span class="rank-badge rank-2">2</span>{% elif loop.index == 3 %}<span
+                                        class="rank-badge rank-3">3</span>{% else %}{{ loop.index }}{% endif %}</td>
+                                <td class="model-name-cell">{{ r.Model }}</td>
+                                <td><span
+                                        class="metric-badge {% if r.Accuracy|string != '-' and r.Accuracy|float > 0.7 %}high{% elif r.Accuracy|string != '-' and r.Accuracy|float > 0.55 %}medium{% else %}low{% endif %}">{%
+                                        if r.Accuracy|string != '-' %}{{ "%.1f"|format(r.Accuracy|float * 100) }}{%
+                                        else %}-{% endif %}%</span></td>
+                                <td>{{ r.Precision }}</td>
+                                <td>{{ r.Recall }}</td>
+                                <td>{{ r['F1-Score'] }}</td>
+                                <td>{{ r['ROC-AUC'] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="no-results">
+                    <p>No results yet. Run <code>python main.py</code> to train models.</p>
+                </div>
+                {% endif %}
+            </section>
+
+            {% if cv_results %}
+            <section class="glass-card">
+                <h2 class="section-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10" />
+                        <polyline points="1 20 1 14 7 14" />
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                    </svg>
+                    10-Fold Cross-Validation Results
+                </h2>
+                <div class="table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Model</th>
+                                <th>CV Mean</th>
+                                <th>CV Std</th>
+                                <th>CV Min</th>
+                                <th>CV Max</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in cv_results %}
+                            <tr class="{% if loop.index <= 3 %}top-model{% endif %}">
+                                <td>{% if loop.index == 1 %}<span class="rank-badge rank-1">1</span>{% elif loop.index
+                                    == 2 %}<span class="rank-badge rank-2">2</span>{% elif loop.index == 3 %}<span
+                                        class="rank-badge rank-3">3</span>{% else %}{{ loop.index }}{% endif %}</td>
+                                <td class="model-name-cell">{{ r.Model }}</td>
+                                <td><span class="metric-badge high">{{ "%.1f"|format(r.CV_Mean|float * 100) }}%</span>
+                                </td>
+                                <td>{{ "%.4f"|format(r.CV_Std|float) }}</td>
+                                <td>{{ "%.1f"|format(r.CV_Min|float * 100) }}%</td>
+                                <td>{{ "%.1f"|format(r.CV_Max|float * 100) }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            {% endif %}
+        </div>
+
+        <!-- TAB: EDA -->
+        <div class="tab-content" id="tab-eda">
+            <section class="glass-card">
+                <h2 class="section-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    Exploratory Data Analysis
+                </h2>
+                <div class="plots-gallery">
+                    {% for plot in eda_plots %}
+                    <div class="plot-card" onclick="openModal('/plots/{{ plot }}')">
+                        <img src="/plots/{{ plot }}" alt="{{ plot }}" loading="lazy">
+                        <div class="plot-card-footer">
+                            <span class="plot-label">{{ plot.split('_', 1)[1]|replace('_', ' ')|replace('.png',
+                                '')|title }}</span>
+                            <button class="plot-download" onclick="event.stopPropagation(); downloadPlot('{{ plot }}')"
+                                title="Download plot">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB: ML/DL Models -->
+        <div class="tab-content" id="tab-models">
+            <section class="glass-card">
+                <h2 class="section-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93L12 10v3m0 0-4 4m4-4 4 4" />
+                        <circle cx="12" cy="18" r="3" />
+                    </svg>
+                    ML Model Comparison &amp; Deep Learning
+                </h2>
+                <div class="plots-gallery">
+                    {% for plot in ml_plots %}
+                    <div class="plot-card" onclick="openModal('/plots/{{ plot }}')">
+                        <img src="/plots/{{ plot }}" alt="{{ plot }}" loading="lazy">
+                        <div class="plot-card-footer">
+                            <span class="plot-label">{{ plot.split('_', 1)[1]|replace('_', ' ')|replace('.png',
+                                '')|title }}</span>
+                            <button class="plot-download" onclick="event.stopPropagation(); downloadPlot('{{ plot }}')"
+                                title="Download plot">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% for plot in dl_plots %}
+                    <div class="plot-card" onclick="openModal('/plots/{{ plot }}')">
+                        <img src="/plots/{{ plot }}" alt="{{ plot }}" loading="lazy">
+                        <div class="plot-card-footer">
+                            <span class="plot-label">{{ plot.split('_', 1)[1]|replace('_', ' ')|replace('.png',
+                                '')|title }}</span>
+                            <button class="plot-download" onclick="event.stopPropagation(); downloadPlot('{{ plot }}')"
+                                title="Download plot">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB: Explainability -->
+        <div class="tab-content" id="tab-explain">
+            <section class="glass-card">
+                <h2 class="section-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M9.663 17h4.673M12 3v1m6.364 1.636-.707.707M21 12h-1M4 12H3m3.343-5.657-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                    Model Explainability (SHAP + LIME + Feature Importance)
+                </h2>
+                <div class="plots-gallery">
+                    {% for plot in explain_plots %}
+                    <div class="plot-card" onclick="openModal('/plots/{{ plot }}')">
+                        <img src="/plots/{{ plot }}" alt="{{ plot }}" loading="lazy">
+                        <div class="plot-card-footer">
+                            <span class="plot-label">{{ plot.split('_', 1)[1]|replace('_', ' ')|replace('.png',
+                                '')|title }}</span>
+                            <button class="plot-download" onclick="event.stopPropagation(); downloadPlot('{{ plot }}')"
+                                title="Download plot">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB: Methodology -->
+        <div class="tab-content" id="tab-methodology">
+            <section class="glass-card">
+                <h2 class="section-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    </svg>
+                    Research Methodology &amp; Pipeline Overview
+                </h2>
+                <div class="methodology-grid">
+                    <!-- Data -->
+                    <div class="method-card">
+                        <div class="method-card-header">
+                            <div class="method-icon blue">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <ellipse cx="12" cy="5" rx="9" ry="3" />
+                                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                                </svg>
+                            </div>
+                            <div class="method-title">Data Collection &amp; Cleaning</div>
+                        </div>
+                        <div class="method-detail">
+                            <strong>633 IPL matches</strong> (2008–2023) sourced from Kaggle. Missing values imputed
+                            via venue-based inference. Winner-absent records dropped.
+                        </div>
+                    </div>
+                    <!-- Feature Engineering -->
+                    <div class="method-card">
+                        <div class="method-card-header">
+                            <div class="method-icon green">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path
+                                        d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                                </svg>
+                            </div>
+                            <div class="method-title">Feature Engineering</div>
+                        </div>
+                        <div class="method-detail">
+                            <strong>24+ engineered features</strong> including toss dynamics, team batting averages,
+                            head-to-head win rates, venue-specific performance, and rolling recent form.
+                            <ul class="method-list">
+                                <li class="method-tag">Toss Features</li>
+                                <li class="method-tag">Batting Stats</li>
+                                <li class="method-tag">H2H Records</li>
+                                <li class="method-tag">Venue Stats</li>
+                                <li class="method-tag">Recent Form</li>
+                                <li class="method-tag">Differential Features</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- ML Models -->
+                    <div class="method-card">
+                        <div class="method-card-header">
+                            <div class="method-icon purple">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="4" y="4" width="16" height="16" rx="2" ry="2" />
+                                    <rect x="9" y="9" width="6" height="6" />
+                                    <line x1="9" y1="1" x2="9" y2="4" />
+                                    <line x1="15" y1="1" x2="15" y2="4" />
+                                    <line x1="9" y1="20" x2="9" y2="23" />
+                                    <line x1="15" y1="20" x2="15" y2="23" />
+                                    <line x1="20" y1="9" x2="23" y2="9" />
+                                    <line x1="20" y1="14" x2="23" y2="14" />
+                                    <line x1="1" y1="9" x2="4" y2="9" />
+                                    <line x1="1" y1="14" x2="4" y2="14" />
+                                </svg>
+                            </div>
+                            <div class="method-title">ML Models &amp; Ensembles</div>
+                        </div>
+                        <div class="method-detail">
+                            <strong>{{ total_models }} models</strong> trained including base classifiers,
+                            hyperparameter-tuned variants (GridSearchCV),
+                            and ensemble methods with 10-fold stratified cross-validation.
+                            <ul class="method-list">
+                                <li class="method-tag">Logistic Regression</li>
+                                <li class="method-tag">XGBoost</li>
+                                <li class="method-tag">LightGBM</li>
+                                <li class="method-tag">CatBoost</li>
+                                <li class="method-tag">Random Forest</li>
+                                <li class="method-tag">Voting Ensemble</li>
+                                <li class="method-tag">Stacking</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Deep Learning -->
+                    <div class="method-card">
+                        <div class="method-card-header">
+                            <div class="method-icon amber">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93L12 10v3m0 0-4 4m4-4 4 4" />
+                                    <circle cx="12" cy="18" r="3" />
+                                </svg>
+                            </div>
+                            <div class="method-title">Deep Learning</div>
+                        </div>
+                        <div class="method-detail">
+                            <strong>Feed-Forward Network</strong> (5-layer, dropout regularization) and
+                            <strong>Bidirectional LSTM
+                                with Attention</strong> (PyTorch) for sequence-aware match outcome prediction.
+                            <ul class="method-list">
+                                <li class="method-tag">FFN (TensorFlow)</li>
+                                <li class="method-tag">Bi-LSTM + Attention</li>
+                                <li class="method-tag">Early Stopping</li>
+                                <li class="method-tag">LR Scheduling</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Explainability -->
+                    <div class="method-card">
+                        <div class="method-card-header">
+                            <div class="method-icon blue">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path
+                                        d="M9.663 17h4.673M12 3v1m6.364 1.636-.707.707M21 12h-1M4 12H3m3.343-5.657-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                </svg>
+                            </div>
+                            <div class="method-title">Explainability</div>
+                        </div>
+                        <div class="method-detail">
+                            <strong>SHAP</strong> (global + local explanations), <strong>LIME</strong> (instance-level
+                            attribution),
+                            and feature importance ranking for interpretable predictions.
+                            <ul class="method-list">
+                                <li class="method-tag">SHAP Summary</li>
+                                <li class="method-tag">SHAP Waterfall</li>
+                                <li class="method-tag">LIME</li>
+                                <li class="method-tag">Feature Importance</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Evaluation -->
+                    <div class="method-card">
+                        <div class="method-card-header">
+                            <div class="method-icon green">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                    <polyline points="22 4 12 14.01 9 11.01" />
+                                </svg>
+                            </div>
+                            <div class="method-title">Evaluation Strategy</div>
+                        </div>
+                        <div class="method-detail">
+                            <strong>Chronological 80/20 split</strong> (no data leakage). Metrics: Accuracy, Precision,
+                            Recall, F1-Score, ROC-AUC. Validated with 10-fold stratified cross-validation.
+                            <ul class="method-list">
+                                <li class="method-tag">Accuracy</li>
+                                <li class="method-tag">F1-Score</li>
+                                <li class="method-tag">ROC-AUC</li>
+                                <li class="method-tag">Confusion Matrix</li>
+                                <li class="method-tag">10-Fold CV</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p class="footer-title">IPL Cricket Match Win Prediction — AI Research Dashboard</p>
+            <p>Industry Defined Project &bull; IEEE Conference Submission</p>
+            <p class="tech-stack">Python &bull; scikit-learn &bull; XGBoost &bull; LightGBM &bull; CatBoost &bull;
+                TensorFlow &bull; PyTorch (LSTM) &bull; SHAP &bull; LIME &bull; Flask</p>
+        </footer>
+    </div>
+
+    <!-- Image Modal -->
+    <div class="modal-overlay" id="imageModal" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+            <img id="modalImage" src="" alt="Plot">
+        </div>
+    </div>
+
+    <script>
+        /* ─── Theme Toggle ─── */
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const next = current === 'dark' ? null : 'dark';
+            if (next) {
+                html.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                document.getElementById('theme-label').textContent = 'Dark';
+            } else {
+                html.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                document.getElementById('theme-label').textContent = 'Light';
+            }
+        }
+        // Restore saved theme
+        (function () {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-label').textContent = 'Dark';
+            }
+        })();
+
+        /* ─── Tab Navigation ─── */
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            if (btn) btn.classList.add('active');
+        }
+
+        /* ─── Image Modal ─── */
+        function openModal(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+        /* ─── Download Plot ─── */
+        function downloadPlot(filename) {
+            const a = document.createElement('a');
+            a.href = '/api/download-plot/' + filename;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        /* ─── Export CSV ─── */
+        function exportCSV() {
+            const table = document.getElementById('results-table');
+            if (!table) return;
+            let csv = [];
+            const rows = table.querySelectorAll('tr');
+            rows.forEach(row => {
+                const cols = row.querySelectorAll('td, th');
+                const rowData = [];
+                cols.forEach(col => rowData.push('"' + col.textContent.trim().replace(/"/g, '""') + '"'));
+                csv.push(rowData.join(','));
+            });
+            const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'model_results.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        /* ─── Predict ─── */
+        async function predictMatch() {
+            const team1 = document.getElementById('team1').value;
+            const team2 = document.getElementById('team2').value;
+            const venue = document.getElementById('venue').value;
+            const tossWinner = document.getElementById('toss_winner').value;
+            const tossDecision = document.getElementById('toss_decision').value;
+            if (team1 === team2) { alert('Please select two different teams.'); return; }
+
+            document.getElementById('btn-loader').style.display = 'inline';
+            document.querySelector('.btn-text').style.display = 'none';
+            document.getElementById('predict-btn').disabled = true;
+
+            try {
+                const res = await fetch('/predict', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ team1, team2, venue, toss_winner: tossWinner, toss_decision: tossDecision })
+                });
+                const data = await res.json();
+                if (data.error) { alert('Error: ' + data.error); return; }
+
+                const sec = document.getElementById('result-section');
+                sec.style.display = 'block';
+                sec.scrollIntoView({ behavior: 'smooth' });
+
+                document.getElementById('result-team1').textContent = data.team1;
+                document.getElementById('result-team2').textContent = data.team2;
+                document.getElementById('winner-name').textContent = data.winner;
+
+                setTimeout(() => {
+                    document.getElementById('team1-bar').style.width = data.team1_probability + '%';
+                    document.getElementById('team2-bar').style.width = data.team2_probability + '%';
+                    document.getElementById('team1-prob').textContent = data.team1_probability + '%';
+                    document.getElementById('team2-prob').textContent = data.team2_probability + '%';
+                }, 100);
+
+                document.getElementById('model-info-text').textContent = 'Model: ' + data.model_used;
+                const wb = document.getElementById('winner-badge');
+                wb.classList.add('animate-winner');
+                setTimeout(() => wb.classList.remove('animate-winner'), 1500);
+            } catch (e) { alert('Prediction failed. Please try again.'); console.error(e); }
+            finally {
+                document.getElementById('btn-loader').style.display = 'none';
+                document.querySelector('.btn-text').style.display = 'inline';
+                document.getElementById('predict-btn').disabled = false;
+            }
+        }
+
+        /* ─── Toss Options ─── */
+        function updateTossOptions() {
+            const t1 = document.getElementById('team1').value;
+            const t2 = document.getElementById('team2').value;
+            document.getElementById('toss_winner').innerHTML =
+                '<option value="' + t1 + '">' + t1 + '</option><option value="' + t2 + '">' + t2 + '</option>';
+        }
+        document.getElementById('team1').addEventListener('change', updateTossOptions);
+        document.getElementById('team2').addEventListener('change', updateTossOptions);
+        updateTossOptions();
+    </script>
+</body>
+
+</html>
